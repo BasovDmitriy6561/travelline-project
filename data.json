@@ -1,0 +1,92 @@
+{
+  "advantages": {
+    "items": [
+      { "id": 1, "title": "с 2008 года", "description": "создаем инструменты для отельеров" },
+      { "id": 2, "title": "300+", "description": "сотрудников в техотделе и более 700 в компании" },
+      { "id": 3, "title": "12 000+", "description": "клиентов работают с нами" },
+      { "id": 4, "title": "топ-50", "description": "в рейтинге работодателей hh.ru 2022-2024 гг." },
+      { "id": 5, "title": ">1,5 млн", "description": "гостей в месяц бронируют через TravelLine" },
+      { "id": 6, "title": "300+", "description": "интеграций со сторонними сервисами" }
+    ]
+  },
+  "team": {
+    "members": [
+      { 
+        "id": 1, 
+        "name": "Алексей Герасимов", 
+        "position": "СТО", 
+        "photo": "/images/zjpczcqzikerwej1coy74ti6y7sb0y9d.png" 
+      },
+      { 
+        "id": 2, 
+        "name": "Юра Костин", 
+        "position": "СРО", 
+        "photo": "/images/rsx07xrge1cz7ql0gw8j4ao3fca0z7x0.png" 
+      },
+      { 
+        "id": 3, 
+        "name": "Ваня Потехин", 
+        "position": "старший руководитель проектов", 
+        "photo": "/images/72mm50028ix702598mu3o564qcbtlxn4.png" 
+      },
+      { 
+        "id": 4, 
+        "name": "Костя Дмитриев", 
+        "position": "специалист по информационным системам", 
+        "photo": "/images/elpr32rtbthyfs96gyv3e4kl16tasho9.png" 
+      },
+      { 
+        "id": 5, 
+        "name": "Лена Мочалова", 
+        "position": "руководитель HR-отдела", 
+        "photo": "/images/mbplaw8v373gdxkb6ii9saccgsjghzlv.png" 
+      },
+      { 
+        "id": 6, 
+        "name": "Гасан Агаев", 
+        "position": "руководитель проекта", 
+        "photo": "/images/lp4sz53lkyjv8p483o9kt4ikpe2xs8pk.png" 
+      },
+      { 
+        "id": 7, 
+        "name": "Таня Глазырина", 
+        "position": "продуктовый дизайнер", 
+        "photo": "/images/9m2v37w8bb0j9zsr34ohimbbzoi2rbej.png" 
+      },
+      { 
+        "id": 8, 
+        "name": "Саша Очеев", 
+        "position": "инженер-программист", 
+        "photo": "/images/aqkl6fr9dl37nsbgbck489ltq9gaxjwj.png" 
+      },
+      { 
+        "id": 9, 
+        "name": "Настя Волкова", 
+        "position": "руководитель отдела дизайна", 
+        "photo": "/images/3ht0rqk20ni0ox2vb7uqaflb4d43h2w.png" 
+      }
+    ]
+  },
+  "vacancies": {
+    "items": [
+      { 
+        "id": 1, 
+        "title": "Senior Site Reliability Engineer (SRE)", 
+        "format": "удаленно", 
+        "url": "https://hh.ru/vacancy/132518636" 
+      },
+      { 
+        "id": 2, 
+        "title": "Аналитик данных (финансовое направление)", 
+        "format": "удаленно", 
+        "url": "https://kazan.hh.ru/vacancy/132543183" 
+      },
+      { 
+        "id": 3, 
+        "title": "Python Developer AI team (в офис, г. Йошкар-Ола)", 
+        "format": "Йошкар-Ола", 
+        "url": "https://kazan.hh.ru/vacancy/134599368" 
+      }
+    ]
+  }
+}

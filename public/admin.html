@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f0f2f5;
+            padding: 30px 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #507BCE;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover { text-decoration: underline; }
+        h1 { font-size: 32px; margin-bottom: 30px; }
+        
+        .block {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .block h2 { font-size: 20px; }
+        .item-count {
+            font-size: 14px;
+            color: #888;
+            background: #f0f2f5;
+            padding: 2px 12px;
+            border-radius: 20px;
+        }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .item:last-child { border-bottom: none; }
+        .item-info { flex: 1; }
+        .item-info strong { display: block; }
+        .item-info small { color: #888; }
+        
+        .btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .btn-danger { background: #ff4444; color: #fff; }
+        .btn-danger:hover { background: #cc0000; }
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+            padding: 10px 20px;
+        }
+        .btn-success:hover { background: #1e7e34; }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .form-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 120px;
+            font-size: 14px;
+        }
+        .form-row input:focus {
+            outline: none;
+            border-color: #507BCE;
+        }
+        .empty-message {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← На главную</a>
+        <h1>⚙️ Админ-панель</h1>
+
+        <!-- Блок: Преимущества -->
+        <div class="block">
+            <div class="block-header">
+                <h2>🚀 Преимущества</h2>
+                <span class="item-count" id="adv-count">0</span>
+            </div>
+            <div id="advantages-list"></div>
+            <div class="form-row">
+                <input id="adv-title" placeholder="Заголовок (например, 300+)">
+                <input id="adv-desc" placeholder="Описание">
+                <button class="btn btn-success" onclick="addAdvantage()">➕ Добавить</button>
+            </div>
+        </div>
+
+        <!-- Блок: Команда -->
+        <div class="block">
+            <div class="block-header">
+                <h2>👥 Команда</h2>
+                <span class="item-count" id="team-count">0</span>
+            </div>
+            <div id="team-list"></div>
+            <div class="form-row">
+                <input id="team-name" placeholder="Имя">
+                <input id="team-position" placeholder="Должность">
+                <input id="team-photo" placeholder="Ссылка на фото (опционально)">
+                <button class="btn btn-success" onclick="addTeamMember()">➕ Добавить</button>
+            </div>
+        </div>
+
+        <!-- Блок: Вакансии -->
+        <div class="block">
+            <div class="block-header">
+                <h2>💼 Вакансии</h2>
+                <span class="item-count" id="vac-count">0</span>
+            </div>
+            <div id="vacancies-list"></div>
+            <div class="form-row">
+                <input id="vac-title" placeholder="Название вакансии">
+                <input id="vac-format" placeholder="Формат (удаленно/офис)">
+                <input id="vac-url" placeholder="Ссылка на HH.ru">
+                <button class="btn btn-success" onclick="addVacancy()">➕ Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✅ Готово!</div>
+
+    <script>
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text || '✅ Готово!';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch('/api/data');
+                return await res.json();
+            } catch (e) {
+                console.error('Ошибка:', e);
+                return null;
+            }
+        }
+
+        async function renderAll() {
+            const data = await loadData();
+            if (!data) {
+                document.querySelectorAll('.block > div:first-child').forEach(el => {
+                    if (el.id !== 'advantages-block' && el.id !== 'team-block' && el.id !== 'vacancies-block') {
+                        el.innerHTML = '<div class="empty-message">❌ Ошибка загрузки</div>';
+                    }
+                });
+                return;
+            }
+
+            // Преимущества
+            const advList = document.getElementById('advantages-list');
+            const advCount = document.getElementById('adv-count');
+            if (data.advantages && data.advantages.items.length > 0) {
+                advList.innerHTML = data.advantages.items.map(item => `
+                    <div class="item">
+                        <div class="item-info">
+                            <strong>${item.title}</strong>
+                            <small>${item.description}</small>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteAdvantage(${item.id})">🗑 Удалить</button>
+                    </div>
+                `).join('');
+                advCount.textContent = data.advantages.items.length;
+            } else {
+                advList.innerHTML = '<div class="empty-message">Нет данных</div>';
+                advCount.textContent = '0';
+            }
+
+            // Команда
+            const teamList = document.getElementById('team-list');
+            const teamCount = document.getElementById('team-count');
+            if (data.team && data.team.members.length > 0) {
+                teamList.innerHTML = data.team.members.map(m => `
+                    <div class="item">
+                        <div class="item-info">
+                            <strong>${m.name}</strong>
+                            <small>${m.position}</small>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteTeamMember(${m.id})">🗑 Удалить</button>
+                    </div>
+                `).join('');
+                teamCount.textContent = data.team.members.length;
+            } else {
+                teamList.innerHTML = '<div class="empty-message">Нет данных</div>';
+                teamCount.textContent = '0';
+            }
+
+            // Вакансии
+            const vacList = document.getElementById('vacancies-list');
+            const vacCount = document.getElementById('vac-count');
+            if (data.vacancies && data.vacancies.items.length > 0) {
+                vacList.innerHTML = data.vacancies.items.map(item => `
+                    <div class="item">
+                        <div class="item-info">
+                            <strong>${item.title}</strong>
+                            <small>${item.format}</small>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteVacancy(${item.id})">🗑 Удалить</button>
+                    </div>
+                `).join('');
+                vacCount.textContent = data.vacancies.items.length;
+            } else {
+                vacList.innerHTML = '<div class="empty-message">Нет данных</div>';
+                vacCount.textContent = '0';
+            }
+        }
+
+        // ====== CRUD ОПЕРАЦИИ ======
+
+        // Преимущества
+        async function addAdvantage() {
+            const title = document.getElementById('adv-title').value.trim();
+            const description = document.getElementById('adv-desc').value.trim();
+            if (!title || !description) { alert('Заполните все поля!'); return; }
+
+            await fetch('/api/advantages/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description })
+            });
+
+            document.getElementById('adv-title').value = '';
+            document.getElementById('adv-desc').value = '';
+            await renderAll();
+            showToast('✅ Преимущество добавлено!');
+        }
+
+        async function deleteAdvantage(id) {
+            if (!confirm('Удалить?')) return;
+            await fetch(`/api/advantages/delete/${id}`, { method: 'DELETE' });
+            await renderAll();
+            showToast('🗑 Удалено!');
+        }
+
+        // Команда
+        async function addTeamMember() {
+            const name = document.getElementById('team-name').value.trim();
+            const position = document.getElementById('team-position').value.trim();
+            const photo = document.getElementById('team-photo').value.trim() || '';
+            if (!name || !position) { alert('Заполните имя и должность!'); return; }
+
+            await fetch('/api/team/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, position, photo })
+            });
+
+            document.getElementById('team-name').value = '';
+            document.getElementById('team-position').value = '';
+            document.getElementById('team-photo').value = '';
+            await renderAll();
+            showToast('✅ Сотрудник добавлен!');
+        }
+
+        async function deleteTeamMember(id) {
+            if (!confirm('Удалить?')) return;
+            await fetch(`/api/team/delete/${id}`, { method: 'DELETE' });
+            await renderAll();
+            showToast('🗑 Удалено!');
+        }
+
+        // Вакансии
+        async function addVacancy() {
+            const title = document.getElementById('vac-title').value.trim();
+            const format = document.getElementById('vac-format').value.trim();
+            const url = document.getElementById('vac-url').value.trim();
+            if (!title || !format || !url) { alert('Заполните все поля!'); return; }
+
+            await fetch('/api/vacancies/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, format, url })
+            });
+
+            document.getElementById('vac-title').value = '';
+            document.getElementById('vac-format').value = '';
+            document.getElementById('vac-url').value = '';
+            await renderAll();
+            showToast('✅ Вакансия добавлена!');
+        }
+
+        async function deleteVacancy(id) {
+            if (!confirm('Удалить?')) return;
+            await fetch(`/api/vacancies/delete/${id}`, { method: 'DELETE' });
+            await renderAll();
+            showToast('🗑 Удалено!');
+        }
+
+        // Загружаем данные при открытии страницы
+        renderAll();
+    </script>
+</body>
+</html>
